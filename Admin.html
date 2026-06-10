@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Hospital Admin Panel</title>
+
+<style>
+
+*{
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#020617;
+color:white;
+padding:20px;
+min-height:100vh;
+overflow-x:hidden;
+position:relative;
+}
+
+/* Animated Background */
+
+body::before{
+content:"";
+position:fixed;
+width:100%;
+height:100%;
+top:0;
+left:0;
+z-index:-1;
+
+background:
+radial-gradient(circle at 15% 20%,
+rgba(0,255,255,.15),
+transparent 30%),
+
+radial-gradient(circle at 80% 30%,
+rgba(0,102,255,.15),
+transparent 30%),
+
+radial-gradient(circle at 60% 80%,
+rgba(128,0,255,.15),
+transparent 30%);
+}
+
+/* Heading */
+
+h1{
+font-size:32px;
+margin-bottom:25px;
+color:#e5e7eb;
+
+text-shadow:
+0 0 10px #00ffff,
+0 0 25px #00ffff;
+}
+
+/* Cards */
+
+.card{
+
+background:
+rgba(255,255,255,.06);
+
+backdrop-filter:
+blur(20px);
+
+border:
+1px solid rgba(255,255,255,.12);
+
+border-radius:25px;
+
+padding:25px;
+
+margin-bottom:20px;
+
+box-shadow:
+0 8px 35px rgba(0,0,0,.25);
+
+transition:.3s;
+}
+
+.card:hover{
+
+transform:
+translateY(-5px);
+
+box-shadow:
+0 0 25px rgba(0,255,255,.18);
+}
+
+/* Numbers */
+
+.card h2{
+
+font-size:50px;
+
+color:#00a2ff;
+
+
+}
+
+/* Button */
+
+.btn{
+
+background:
+linear-gradient(
+135deg,
+#00a2ff,
+#9ca3af
+);
+
+color:black;
+
+border:none;
+
+padding:16px 30px;
+
+border-radius:50px;
+
+font-weight:700;
+
+cursor:pointer;
+
+transition:.3s;
+
+box-shadow:
+0 0 25px rgba(0,255,255,.4);
+}
+
+.btn:hover{
+
+transform:scale(1.05);
+}
+
+/* Patient Cards */
+
+.patient-card{
+
+background:
+rgba(255,255,255,.05);
+
+backdrop-filter:
+blur(15px);
+
+border:
+1px solid rgba(255,255,255,.08);
+
+border-radius:20px;
+
+padding:18px;
+
+margin-top:15px;
+
+transition:.3s;
+
+box-shadow:
+0 0 15px rgba(0,255,255,.08);
+}
+
+.patient-card:hover{
+
+transform:
+translateX(6px);
+
+box-shadow:
+0 0 25px rgba(0,255,255,.18);
+}
+
+.patient-card h3{
+
+color:#00ffff;
+
+margin-bottom:10px;
+}
+
+.patient-card p{
+
+margin:6px 0;
+
+color:#d9faff;
+}
+
+/* Mobile */
+
+@media(max-width:768px){
+
+.card h2{
+font-size:38px;
+}
+
+h1{
+font-size:24px;
+}
+
+.btn{
+width:100%;
+}
+
+}
+  .custom-alert{
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%) translateY(-100px);
+
+background:linear-gradient(135deg,#00e5ff,#0066ff);
+color:#fff;
+
+padding:15px 25px;
+border-radius:15px;
+
+font-size:16px;
+font-weight:600;
+
+box-shadow:
+0 0 20px rgba(0,229,255,.5),
+0 0 40px rgba(0,229,255,.3);
+
+z-index:9999;
+opacity:0;
+
+transition:.4s;
+}
+
+.custom-alert.show{
+opacity:1;
+transform:translateX(-50%) translateY(0);
+}
+
+</style>
+
+</head>
+
+<body>
+  <div id="customAlert" class="custom-alert"></div>
+  
+
+<h1>🏥 Hospital Admin Dashboard</h1>
+  <div class="card">
+
+<h3>Doctor OPD Status</h3>
+<button class="btn available-btn"
+onclick="doctorOnline()">
+🟢 Doctor Available
+</button>
+
+<br><br>
+
+<button class="btn offline-btn"
+onclick="doctorOffline()">
+🔴 Doctor Not Available
+</button>
+
+</div>
+
+<div class="card">
+
+<h2 id="currentToken">15</h2>
+
+<p>Current Running Token</p>
+
+</div>
+
+<div class="card">
+
+<h2 id="totalPatients">0</h2>
+
+<p>Total Patients</p>
+
+</div>
+
+<div class="card">
+
+<h3>Token Controls</h3>
+
+<br>
+
+<button class="btn" onclick="nextToken()">
+Next Token
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Patient List</h2>
+
+<div id="patientList"></div>
+
+</div>
+
+<script>
+
+let currentToken =
+parseInt(localStorage.getItem("currentToken")) || 15;
+
+let patients =
+JSON.parse(localStorage.getItem("patients")) || [
+
+{
+token:101,
+name:"Rahul",
+phone:"9876543210",
+age:25,
+gender:"Male",
+status:"Waiting"
+},
+
+{
+token:102,
+name:"Priya",
+phone:"9876543211",
+age:22,
+gender:"Female",
+status:"Waiting"
+}
+
+];
+
+function loadPatients(){
+
+document.getElementById("currentToken")
+.innerText=currentToken;
+
+document.getElementById("totalPatients")
+.innerText=patients.length;
+
+let html="";
+
+patients.forEach(patient=>{
+
+html+=`
+
+<div class="patient-card">
+
+<h3>
+#${patient.token} - ${patient.name}
+</h3>
+
+<p>📞 ${patient.phone}</p>
+
+<p>🎂 Age : ${patient.age}</p>
+
+<p>👤 Gender : ${patient.gender}</p>
+
+<p>⏳ Status : ${patient.status}</p>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("patientList")
+.innerHTML=html;
+
+}
+
+function nextToken(){
+
+currentToken++;
+
+localStorage.setItem(
+"currentToken",
+currentToken
+);
+
+loadPatients();
+
+}
+  
+  function showAlert(message){
+
+let alertBox =
+document.getElementById("customAlert");
+
+alertBox.innerHTML = message;
+
+alertBox.classList.add("show");
+
+setTimeout(() => {
+alertBox.classList.remove("show");
+},3000);
+
+}
+function doctorOnline(){
+localStorage.setItem("doctorStatus","available");
+showAlert("🟢 Doctor Available");
+}
+
+function doctorOffline(){
+localStorage.setItem("doctorStatus","offline");
+showAlert("🔴 Doctor Not Available");
+}
+  
+
+</script>
+
+</body>
+</html>

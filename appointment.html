@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointment Booking</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#050816;
+color:white;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:650px;
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.1);
+border-radius:30px;
+padding:30px;
+box-shadow:0 0 40px rgba(0,255,255,.15);
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+color:#00ffff;
+}
+
+.input-group{
+margin-bottom:15px;
+}
+
+label{
+display:block;
+margin-bottom:8px;
+}
+
+input,
+select{
+width:100%;
+padding:15px;
+border:none;
+border-radius:12px;
+background:#0f172a;
+color:white;
+outline:none;
+}
+
+button{
+width:100%;
+padding:16px;
+border:none;
+border-radius:15px;
+background:#00ffff;
+font-weight:700;
+cursor:pointer;
+margin-top:10px;
+}
+
+.current-token{
+margin-bottom:20px;
+padding:15px;
+text-align:center;
+border-radius:15px;
+background:rgba(0,255,255,.08);
+}
+
+.result{
+margin-top:20px;
+display:none;
+padding:20px;
+border-radius:20px;
+background:rgba(0,255,255,.1);
+text-align:center;
+}
+
+.token{
+font-size:45px;
+font-weight:bold;
+color:#00ffff;
+margin:10px 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>
+<i class="fa-solid fa-calendar-check"></i>
+ Book Appointment
+</h1>
+
+<div class="current-token">
+Current Running Token :
+<b>#15</b>
+</div>
+
+<form id="appointmentForm">
+
+<div class="input-group">
+<label>Patient Name</label>
+<input type="text" id="name" required>
+</div>
+
+<div class="input-group">
+<label>Phone Number</label>
+<input type="tel" id="phone" required>
+</div>
+
+<div class="input-group">
+<label>Age</label>
+<input type="number" id="age" required>
+</div>
+
+<div class="input-group">
+<label>Gender</label>
+<select id="gender" required>
+<option value="">Select</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+
+<div class="input-group">
+<label>Department</label>
+<select id="department" required>
+<option value="">Select Department</option>
+<option>Cardiology</option>
+<option>Neurology</option>
+<option>Orthopedics</option>
+<option>Pediatrics</option>
+<option>General Medicine</option>
+</select>
+</div>
+
+<button type="submit">
+Generate Token
+</button>
+
+</form>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+let tokenCounter =
+parseInt(localStorage.getItem("tokenCounter")) || 100;
+
+document
+.getElementById("appointmentForm")
+.addEventListener("submit",function(e){
+
+e.preventDefault();
+
+tokenCounter++;
+
+localStorage.setItem(
+"tokenCounter",
+tokenCounter
+);
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=`
+
+<h2>Appointment Confirmed ✅</h2>
+
+<p>Your Token Number</p>
+
+<div class="token">
+#${tokenCounter}
+</div>
+
+<p>
+Please wait for your turn.
+</p>
+
+`;
+
+});
+
+</script>
+
+</body>
+</html>
